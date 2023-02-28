@@ -109,6 +109,27 @@ pub contract interface FungibleToken {
         /// @param from: The Vault resource containing the funds that will be deposited
         ///
         pub fun deposit(from: @Vault)
+
+        /// Below is referenced from the FLIP #69 https://github.com/onflow/flips/blob/main/flips/20230206-fungible-token-vault-type-discovery.md
+        /// 
+        /// Returns the type of implementing resource i.e If `FlowToken.Vault` implements
+        /// this then it would return `[Type<@FlowToken.Vault>()]` and if any custom receiver
+        /// uses the default implementation then it would return empty array as its parent
+        /// resource doesn't conform with the `FungibleToken.Vault` resource.
+        ///
+        /// @return list of supported vault types by the implemented resource.
+        /// 
+        pub fun getSupportedVaultTypes() :[Type] {
+            // Below check is implemented to make sure that run-time type would
+            // only get returned when the parent resource conforms with `FungibleToken.Vault`. 
+            if self.getType().isSubtype(of: Type<@FungibleToken.Vault>()) {
+                return [self.getType()]
+            } else {
+                // Return empty array as the default value for the resource who don't
+                // implements `FungibleToken.Vault`, such as `FungibleTokenSwitchboard`, `TokenForwarder` etc.
+                return []
+            }
+        }
     }
 
     /// The interface that contains the `balance` field of the Vault
