@@ -52,6 +52,18 @@ pub contract TokenForwarding {
             self.recipient = newRecipient
         }
 
+        /// A getter function that returns the token types supported by this resource,
+        /// which can be deposited using the 'deposit' function.
+        ///
+        /// @return Array of FT types that can be deposited.
+        pub fun getSupportedVaultTypes(): [Type] { 
+            if !self.recipient.check<&{FungibleToken.Receiver}>() {
+                return []
+            }
+            let vaultRef = self.recipient.borrow<&{FungibleToken.Receiver}>()!
+            return [vaultRef.getType()]
+        }
+
         init(recipient: Capability) {
             pre {
                 recipient.borrow<&{FungibleToken.Receiver}>() != nil: "Could not borrow Receiver reference from the Capability"
