@@ -99,6 +99,8 @@ access(all) contract ExampleToken: FungibleToken {
             self.balance = 0.0
         }
 
+        /// In fungible tokens, there are no specific views for specific vaults,
+        /// So we can route calls to view functions to the contract views functions
         access(all) view fun getViews(): [Type] {
             return ExampleToken.getContractViews(resourceType: nil)
         }
@@ -150,7 +152,6 @@ access(all) contract ExampleToken: FungibleToken {
         access(all) fun deposit(from: @{FungibleToken.Vault}) {
             let vault <- from as! @ExampleToken.Vault
             self.balance = self.balance + vault.balance
-            vault.balance = 0.0
             destroy vault
         }
 
